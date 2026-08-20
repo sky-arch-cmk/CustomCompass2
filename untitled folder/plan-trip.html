@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan a Trip — CustomCompass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #12213A; --ink-deep: #0B1526;
+    --parchment: #F2ECD8; --parchment-dim: #E7DFC4;
+    --brass: #C9A227; --brass-bright: #E0BC4C;
+    --rust: #B3491F; --pine: #1F5C4E;
+    --ink-text: #1B1B18; --line: rgba(201,162,39,0.25);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--parchment); color: var(--ink-text); font-family: 'Inter', sans-serif; line-height: 1.6; }
+  a { text-decoration: none; color: inherit; }
+  h1, h2, h3 { font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: -0.01em; }
+  .bearing { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; }
+
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--ink); color: var(--parchment);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 2.2rem; border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 0.6rem; font-family: 'Fraunces', serif; font-size: 1.25rem; font-weight: 600; }
+  .logo svg { width: 26px; height: 26px; }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a { font-size: 0.92rem; color: var(--parchment-dim); transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a:focus-visible, .nav-links a.active { color: var(--brass-bright); }
+  .nav-cta { background: var(--brass); color: var(--ink-deep) !important; padding: 0.55rem 1.1rem; border-radius: 2px; font-weight: 600; font-size: 0.85rem; }
+  .nav-cta:hover { background: var(--brass-bright); }
+
+  .page-head { background: var(--ink); color: var(--parchment); padding: 3.2rem 2.2rem 3.6rem; }
+  .breadcrumb { color: var(--parchment-dim); font-size: 0.85rem; margin-bottom: 1.4rem; }
+  .breadcrumb a:hover { color: var(--brass-bright); }
+  .page-head .bearing { color: var(--brass-bright); display: block; margin-bottom: 0.7rem; }
+  .page-head h1 { font-size: clamp(2rem, 3.4vw, 2.8rem); max-width: 22ch; }
+  .page-head p { margin-top: 1rem; max-width: 54ch; color: var(--parchment-dim); }
+
+  .board { max-width: 1080px; margin: 0 auto; padding: 2.6rem 2.2rem 5rem; display: grid; grid-template-columns: 1fr 300px; gap: 2.6rem; }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1.6rem 1.7rem; margin-bottom: 1.4rem; }
+  .panel h3 { font-size: 1.05rem; margin-bottom: 1rem; }
+
+  label { display: block; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; margin: 0 0 0.4rem; color: #5c5642; }
+  input, textarea, select {
+    width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 3px;
+    font-family: 'Inter', sans-serif; font-size: 0.92rem; background: #fff; color: var(--ink-text);
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .field { margin-bottom: 1rem; }
+
+  .add-stop-row { display: grid; grid-template-columns: 70px 1fr 90px auto; gap: 0.6rem; align-items: end; margin-top: 1.2rem; }
+  .add-stop-row label { margin-bottom: 0.4rem; }
+  #add-stop-btn {
+    background: var(--pine); color: #fff; border: none; border-radius: 3px; padding: 0.65rem 1rem;
+    cursor: pointer; font-weight: 600; font-size: 0.88rem; white-space: nowrap;
+  }
+  #add-stop-btn:hover { background: #164539; }
+
+  .stop-list { margin-top: 1.4rem; }
+  .stop-card {
+    display: flex; align-items: center; gap: 0.9rem;
+    border: 1px solid var(--line); border-radius: 4px; padding: 0.8rem 1rem; margin-bottom: 0.6rem;
+    background: var(--parchment);
+  }
+  .stop-day {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #fff;
+    background: var(--rust); border-radius: 3px; padding: 0.25rem 0.5rem; white-space: nowrap;
+  }
+  .stop-info { flex: 1; min-width: 0; }
+  .stop-info strong { display: block; font-size: 0.95rem; }
+  .stop-info span { font-size: 0.82rem; color: #6b6650; }
+  .stop-actions { display: flex; gap: 0.4rem; }
+  .stop-actions button {
+    background: none; border: 1px solid var(--line); border-radius: 3px; width: 28px; height: 28px;
+    cursor: pointer; font-size: 0.85rem; color: #5c5642;
+  }
+  .stop-actions button:hover { border-color: var(--rust); color: var(--rust); }
+  .empty-stops { color: #8a8468; font-size: 0.9rem; padding: 1rem 0; text-align: center; }
+
+  #save-trip-btn {
+    background: var(--brass); color: var(--ink-deep); border: none; padding: 0.85rem 1.5rem;
+    border-radius: 3px; font-weight: 600; cursor: pointer; font-size: 0.95rem; margin-top: 1.4rem;
+  }
+  #save-trip-btn:hover { background: var(--brass-bright); }
+  #new-trip-btn {
+    background: none; border: 1px solid var(--line); padding: 0.85rem 1.3rem; border-radius: 3px;
+    cursor: pointer; font-size: 0.9rem; margin-top: 1.4rem; margin-left: 0.6rem;
+  }
+
+  .side-block { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1.3rem 1.4rem; }
+  .side-block .bearing { color: var(--rust); display: block; margin-bottom: 0.7rem; }
+  .trip-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+    padding: 0.6rem 0; border-bottom: 1px solid #f0ead4; font-size: 0.88rem;
+  }
+  .trip-item:last-child { border-bottom: none; }
+  .trip-item a { flex: 1; min-width: 0; }
+  .trip-item a:hover { color: var(--rust); }
+  .trip-item button { background: none; border: none; color: #b0a888; cursor: pointer; font-size: 0.9rem; }
+  .trip-item button:hover { color: var(--rust); }
+  .signin-note { font-size: 0.88rem; color: #4A4636; text-align: center; }
+  .signin-note a { color: var(--rust); font-weight: 600; }
+
+  footer { background: var(--ink-deep); color: var(--parchment-dim); text-align: center; padding: 2.2rem; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.5" stroke="#E0BC4C" stroke-width="1.4"/><path d="M12 7L14 12L12 17L10 12Z" fill="#E0BC4C"/></svg>
+    CustomCompass
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="destinations.html">Destinations</a>
+    <a href="community.html">Community</a>
+    <a href="plan-trip.html" class="active">Plan a Trip</a>
+    <a href="login.html" id="nav-auth-link" class="nav-cta">Sign In</a>
+  </div>
+</nav>
+
+<div class="page-head">
+  <div class="breadcrumb"><a href="index.html">Home</a> / Plan a Trip</div>
+  <span class="bearing">Chart Your Course</span>
+  <h1>Build Your Own Itinerary</h1>
+  <p>Pick a destination, add the stops that matter to you, and save it — this is the self-guided planning tool at the heart of CustomCompass.</p>
+</div>
+
+<div class="board">
+  <div class="main-col">
+    <div class="panel">
+      <h3 id="builder-heading">New Trip</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="trip-title">Trip Title</label>
+          <input id="trip-title" type="text" placeholder="e.g. Two Weeks in Japan" />
+        </div>
+        <div class="field">
+          <label for="trip-destination">Destination</label>
+          <input id="trip-destination" type="text" placeholder="e.g. Japan" />
+        </div>
+      </div>
+
+      <div class="add-stop-row">
+        <div>
+          <label for="stop-day">Day</label>
+          <input id="stop-day" type="number" min="1" value="1" />
+        </div>
+        <div>
+          <label for="stop-name">Stop</label>
+          <input id="stop-name" type="text" placeholder="e.g. Fushimi Inari Shrine" />
+        </div>
+        <div>
+          <label for="stop-note">Note</label>
+          <input id="stop-note" type="text" placeholder="Optional" />
+        </div>
+        <button id="add-stop-btn" onclick="addStop()">+ Add Stop</button>
+      </div>
+
+      <div class="stop-list" id="stop-list">
+        <div class="empty-stops">No stops added yet — start building your route above.</div>
+      </div>
+
+      <button id="save-trip-btn" onclick="saveTrip()">Save Trip</button>
+      <button id="new-trip-btn" onclick="newTrip()">Start a New Trip</button>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="side-block">
+      <span class="bearing">Your Trips</span>
+      <div id="trip-list">
+        <p class="signin-note">Sign in to save and revisit your trips.</p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer>© 2026 CustomCompass. Plot your own course.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-client.js"></script>
+
+<script>
+  let currentUser = null;
+  let stops = [];
+  let editingTripId = null;
+
+  function renderStops() {
+    const list = document.getElementById('stop-list');
+    if (stops.length === 0) {
+      list.innerHTML = '<div class="empty-stops">No stops added yet — start building your route above.</div>';
+      return;
+    }
+    const sorted = [...stops].sort((a, b) => a.day - b.day);
+    list.innerHTML = sorted.map((s) => {
+      const i = stops.indexOf(s);
+      return `
+        <div class="stop-card">
+          <span class="stop-day">Day ${s.day}</span>
+          <div class="stop-info">
+            <strong>${s.name}</strong>
+            ${s.note ? `<span>${s.note}</span>` : ''}
+          </div>
+          <div class="stop-actions">
+            <button onclick="removeStop(${i})" aria-label="Remove stop">×</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function addStop() {
+    const day = parseInt(document.getElementById('stop-day').value) || 1;
+    const name = document.getElementById('stop-name').value.trim();
+    const note = document.getElementById('stop-note').value.trim();
+    if (!name) return;
+    stops.push({ day, name, note });
+    document.getElementById('stop-name').value = '';
+    document.getElementById('stop-note').value = '';
+    renderStops();
+  }
+
+  function removeStop(i) {
+    stops.splice(i, 1);
+    renderStops();
+  }
+
+  function newTrip() {
+    editingTripId = null;
+    stops = [];
+    document.getElementById('trip-title').value = '';
+    document.getElementById('trip-destination').value = '';
+    document.getElementById('builder-heading').textContent = 'New Trip';
+    renderStops();
+  }
+
+  async function saveTrip() {
+    currentUser = await ccGetUser();
+    if (!currentUser) {
+      if (confirm("You need to sign in to save a trip. Go to the sign-in page now?")) {
+        const back = encodeURIComponent('plan-trip.html' + window.location.search);
+        window.location.href = 'login.html?redirect=' + back;
+      }
+      return;
+    }
+
+    const title = document.getElementById('trip-title').value.trim();
+    const destination = document.getElementById('trip-destination').value.trim();
+    if (!title) { alert('Give your trip a title first.'); return; }
+    if (stops.length === 0) { alert('Add at least one stop before saving.'); return; }
+
+    const btn = document.getElementById('save-trip-btn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    let error;
+    if (editingTripId) {
+      ({ error } = await supabaseClient
+        .from('trips')
+        .update({ title, destination, stops, updated_at: new Date().toISOString() })
+        .eq('id', editingTripId));
+    } else {
+      const { data, error: insertError } = await supabaseClient
+        .from('trips')
+        .insert({ user_id: currentUser.id, title, destination, stops })
+        .select()
+        .single();
+      error = insertError;
+      if (data) editingTripId = data.id;
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Save Trip';
+
+    if (error) {
+      alert("Couldn't save your trip: " + error.message);
+      return;
+    }
+
+    document.getElementById('builder-heading').textContent = 'Editing: ' + title;
+    await loadTrips();
+  }
+
+  async function loadTrip(id) {
+    const { data, error } = await supabaseClient.from('trips').select('*').eq('id', id).single();
+    if (error || !data) return;
+    editingTripId = data.id;
+    document.getElementById('trip-title').value = data.title;
+    document.getElementById('trip-destination').value = data.destination;
+    stops = data.stops || [];
+    document.getElementById('builder-heading').textContent = 'Editing: ' + data.title;
+    renderStops();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function deleteTrip(id, event) {
+    event.stopPropagation();
+    if (!confirm('Delete this trip? This can\'t be undone.')) return;
+    await supabaseClient.from('trips').delete().eq('id', id);
+    if (editingTripId === id) newTrip();
+    await loadTrips();
+  }
+
+  async function loadTrips() {
+    const container = document.getElementById('trip-list');
+    currentUser = await ccGetUser();
+    if (!currentUser) {
+      container.innerHTML = '<p class="signin-note">Sign in to save and revisit your trips.</p>';
+      return;
+    }
+
+    const { data, error } = await supabaseClient
+      .from('trips')
+      .select('*')
+      .order('updated_at', { ascending: false });
+
+    if (error) {
+      container.innerHTML = `<p class="signin-note">Couldn't load trips.</p>`;
+      return;
+    }
+    if (!data.length) {
+      container.innerHTML = '<p class="signin-note">No saved trips yet — build one and hit Save.</p>';
+      return;
+    }
+    container.innerHTML = data.map(t => `
+      <div class="trip-item">
+        <a href="#" onclick="loadTrip('${t.id}'); return false;">${t.title}</a>
+        <button onclick="deleteTrip('${t.id}', event)" aria-label="Delete trip">🗑</button>
+      </div>
+    `).join('');
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const prefillDestination = params.get('destination');
+  if (prefillDestination) document.getElementById('trip-destination').value = prefillDestination;
+
+  renderStops();
+  loadTrips();
+  ccUpdateNav();
+</script>
+
+</body>
+</html>

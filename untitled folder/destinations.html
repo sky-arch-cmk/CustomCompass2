@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Destinations — CustomCompass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #12213A;
+    --ink-deep: #0B1526;
+    --parchment: #F2ECD8;
+    --parchment-dim: #E7DFC4;
+    --brass: #C9A227;
+    --brass-bright: #E0BC4C;
+    --rust: #B3491F;
+    --pine: #1F5C4E;
+    --ink-text: #1B1B18;
+    --line: rgba(201,162,39,0.25);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--parchment); color: var(--ink-text); font-family: 'Inter', sans-serif; line-height: 1.6; }
+  a { text-decoration: none; color: inherit; }
+  h1, h2, h3 { font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: -0.01em; }
+  .bearing { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; }
+
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--ink); color: var(--parchment);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 2.2rem; border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 0.6rem; font-family: 'Fraunces', serif; font-size: 1.25rem; font-weight: 600; }
+  .logo svg { width: 26px; height: 26px; }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a { font-size: 0.92rem; color: var(--parchment-dim); transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a:focus-visible, .nav-links a.active { color: var(--brass-bright); }
+  .nav-cta { background: var(--brass); color: var(--ink-deep) !important; padding: 0.55rem 1.1rem; border-radius: 2px; font-weight: 600; font-size: 0.85rem; }
+  .nav-cta:hover { background: var(--brass-bright); }
+
+  .page-head {
+    background: var(--ink); color: var(--parchment);
+    padding: 3.2rem 2.2rem 3.6rem;
+  }
+  .breadcrumb { color: var(--parchment-dim); font-size: 0.85rem; margin-bottom: 1.4rem; }
+  .breadcrumb a:hover { color: var(--brass-bright); }
+  .page-head .bearing { color: var(--brass-bright); display: block; margin-bottom: 0.7rem; }
+  .page-head h1 { font-size: clamp(2rem, 3.4vw, 2.8rem); max-width: 24ch; }
+  .page-head p { margin-top: 1rem; max-width: 56ch; color: var(--parchment-dim); }
+
+  .grid {
+    max-width: 1080px; margin: 0 auto;
+    padding: 3rem 2.2rem 5rem;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+
+  .dest-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .dest-card img { width: 100%; height: 180px; object-fit: cover; display: block; }
+  .dest-body { padding: 1.2rem 1.3rem 1.4rem; display: flex; flex-direction: column; flex: 1; }
+  .dest-body .bearing { color: var(--rust); margin-bottom: 0.4rem; }
+  .dest-body h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+  .dest-body p { font-size: 0.9rem; color: #4A4636; flex: 1; margin-bottom: 1rem; }
+  .dest-actions { display: flex; gap: 0.6rem; }
+  .btn-small {
+    flex: 1; text-align: center; font-size: 0.83rem; font-weight: 600;
+    padding: 0.6rem 0.6rem; border-radius: 3px; border: 1px solid var(--line);
+    transition: all 0.15s; cursor: pointer;
+  }
+  .btn-small.solid { background: var(--brass); color: var(--ink-deep); border-color: var(--brass); }
+  .btn-small.solid:hover { background: var(--brass-bright); }
+  .btn-small.ghost { background: none; color: var(--ink-text); }
+  .btn-small.ghost:hover { border-color: var(--rust); color: var(--rust); }
+
+  footer { background: var(--ink-deep); color: var(--parchment-dim); text-align: center; padding: 2.2rem; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.5" stroke="#E0BC4C" stroke-width="1.4"/><path d="M12 7L14 12L12 17L10 12Z" fill="#E0BC4C"/></svg>
+    CustomCompass
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="destinations.html" class="active">Destinations</a>
+    <a href="community.html">Community</a>
+    <a href="plan-trip.html">Plan your trip</a>
+    <a href="login.html" id="nav-auth-link" class="nav-cta">Sign In</a>
+  </div>
+</nav>
+
+<div class="page-head">
+  <div class="breadcrumb"><a href="index.html">Home</a> / Destinations</div>
+  <span class="bearing">W · 270° — Explore Destinations</span>
+  <h1>Famous Places, Fully Customizable</h1>
+  <p>Start with a destination everyone knows, then make it entirely your own — with community insight from travelers who've actually been there.</p>
+</div>
+
+<div class="grid" id="dest-grid"></div>
+
+<footer>© 2026 CustomCompass. Plot your own course.</footer>
+
+<script>
+  const destinations = [
+    { name: "Paris", country: "France", tag: "N · City of Light", blurb: "Beyond the Eiffel Tower — arrondissement-by-arrondissement tips on where locals actually eat and walk.", img: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=500" },
+    { name: "Tokyo", country: "Japan", tag: "E · Neon & Tradition", blurb: "From Shibuya's crossing to quiet backstreet izakayas — build a trip that mixes both sides of the city.", img: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=500" },
+    { name: "Bali", country: "Indonesia", tag: "S · Island Pace", blurb: "Rice terraces, surf breaks, and temples — plan around the season and the crowds you actually want to avoid.", img: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=500" },
+    { name: "Reykjavik", country: "Iceland", tag: "N · Land of Fire & Ice", blurb: "Glaciers, hot springs, and the Northern Lights — timing this trip right matters more than almost anywhere else.", img: "https://images.unsplash.com/photo-1504829857797-ddff29c27927?w=500" },
+    { name: "Marrakech", country: "Morocco", tag: "W · Medina Maze", blurb: "The souks reward getting lost — but knowing which riads and routes to trust makes all the difference.", img: "https://images.unsplash.com/photo-1489493887464-892be6d1daae?w=500" },
+    { name: "Machu Picchu", country: "Peru", tag: "S · Andes Trail", blurb: "Permits, altitude, and trek timing can make or break this one — real trip reports beat guidebooks here.", img: "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=500" },
+  ];
+
+  document.getElementById('dest-grid').innerHTML = destinations.map(d => `
+    <div class="dest-card">
+      <img src="${d.img}" alt="${d.name}, ${d.country}" />
+      <div class="dest-body">
+        <span class="bearing">${d.tag}</span>
+        <h3>${d.name}</h3>
+        <p>${d.blurb}</p>
+        <div class="dest-actions">
+          <a class="btn-small solid" href="plan-trip.html?destination=${encodeURIComponent(d.name)}">Build a Trip</a>
+          <a class="btn-small ghost" href="community.html?place=${encodeURIComponent(d.name)}">Ask the Community</a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-client.js"></script>
+<script>ccUpdateNav();</script>
+
+</body>
+</html>
